@@ -1,0 +1,5 @@
+.oki-*
+artifacts/
+__pycache__/
+*.tar
+*.tar.sha256

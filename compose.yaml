@@ -1,0 +1,50 @@
+services:
+  hiperc-smoke:
+    platform: ${TARGET_PLATFORM:-linux/amd64}
+    build:
+      context: .
+      target: hiperc-smoke
+    network_mode: none
+  bridge:
+    profiles: [integration]
+    platform: ${TARGET_PLATFORM:-linux/amd64}
+    build:
+      context: .
+      target: production
+    hostname: oki-bridge
+    environment:
+      PRINTER_HOST: capture
+      IPP_LAN_CIDR: 172.30.58.0/24
+      ENABLE_DISCOVERY: "1"
+    depends_on:
+      - capture
+    networks:
+      isolated:
+        aliases: [oki-bridge]
+    volumes:
+      - queue:/etc/cups
+      - spool:/var/spool/cups
+    healthcheck:
+      test: ["CMD", "lpstat", "-v", "OKI"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+  capture:
+    profiles: [integration]
+    platform: ${TARGET_PLATFORM:-linux/amd64}
+    build:
+      context: .
+      target: integration
+    entrypoint: ["python3", "/opt/oki-tests/capture.py"]
+    networks: [isolated]
+
+networks:
+  isolated:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.58.0/24
+
+volumes:
+  queue:
+  spool:

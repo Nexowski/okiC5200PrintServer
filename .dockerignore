@@ -1,0 +1,6 @@
+.git
+.agents
+.oki-*
+artifacts
+*.tar
+*.tar.sha256

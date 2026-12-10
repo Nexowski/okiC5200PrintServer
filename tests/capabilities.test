@@ -1,0 +1,17 @@
+{
+  NAME "Bridge IPP capabilities"
+  VERSION 2.0
+  OPERATION Get-Printer-Attributes
+  GROUP operation-attributes-tag
+  ATTR charset attributes-charset utf-8
+  ATTR naturalLanguage attributes-natural-language en
+  ATTR uri printer-uri $uri
+  STATUS successful-ok
+  EXPECT printer-is-accepting-jobs WITH-VALUE true
+  EXPECT color-supported WITH-VALUE true
+  EXPECT sides-supported COUNT 1 WITH-VALUE one-sided
+  EXPECT document-format-supported WITH-VALUE application/pdf
+  EXPECT document-format-supported WITH-VALUE image/jpeg
+  EXPECT document-format-supported WITH-VALUE image/pwg-raster
+  EXPECT document-format-supported WITH-VALUE image/urf
+}

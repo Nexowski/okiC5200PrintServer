@@ -1,0 +1,18 @@
+{
+  NAME "Submit a fixture to the isolated capture"
+  VERSION 2.0
+  OPERATION Print-Job
+  GROUP operation-attributes-tag
+  ATTR charset attributes-charset utf-8
+  ATTR naturalLanguage attributes-natural-language en
+  ATTR uri printer-uri $uri
+  ATTR mimeMediaType document-format $format
+  ATTR boolean ipp-attribute-fidelity true
+  GROUP job-attributes-tag
+  ATTR keyword print-color-mode $mode
+  ATTR keyword media iso_a4_210x297mm
+  ATTR keyword sides one-sided
+  FILE $filename
+  STATUS successful-ok
+  EXPECT job-id
+}

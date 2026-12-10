@@ -1,0 +1,48 @@
+name: HiPer-C conversion
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  conversion:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            platform: linux/amd64
+          - runner: ubuntu-24.04-arm
+            platform: linux/arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      TARGET_PLATFORM: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build
+      - run: docker compose run --rm hiperc-smoke
+      - run: docker compose --profile integration up -d --build --wait --wait-timeout 60
+      - run: docker compose exec -T capture sh /opt/oki-tests/ipp-integration.sh
+      - run: docker compose exec -T capture sh /opt/oki-tests/discovery.sh
+      - run: |
+          docker compose restart bridge
+          docker compose --profile integration up -d --wait --wait-timeout 60
+          docker compose exec -T capture sh /opt/oki-tests/ipp-integration.sh
+      - name: Verify the ARM64 Docker archive
+        if: matrix.platform == 'linux/arm64'
+        run: |
+          docker buildx build --platform linux/arm64 --target production --load -t oki-bridge:arm64 .
+          test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' oki-bridge:arm64)" = linux/arm64
+          docker image save -o oki-bridge-arm64.tar oki-bridge:arm64
+          docker image load -i oki-bridge-arm64.tar
+          sha256sum oki-bridge-arm64.tar > oki-bridge-arm64.tar.sha256
+      - name: Upload the ARM64 archive
+        if: matrix.platform == 'linux/arm64'
+        uses: actions/upload-artifact@v4
+        with:
+          name: oki-bridge-arm64
+          path: oki-bridge-arm64.tar*
+      - if: always()
+        run: docker compose --profile integration logs --no-color
